@@ -1,25 +1,74 @@
-# Eagle Plugin FFmpeg
+# Eagle Plugin FFmpeg（社区维护版）
 
-## Overview
-The `Eagle Plugin FFmpeg` is a comprehensive development toolkit tailored for browser plugin developers who seek to leverage the robust multimedia processing features of FFmpeg. This package simplifies the integration process by encapsulating FFmpeg's extensive capabilities into an easily manageable dependency, streamlining the development workflow.
+Eagle 官方 FFmpeg 依赖插件的社区维护版本，仅维护 **Windows x64** 平台。上游仓库：[eagle-app/eagle-plugin-ffmpeg](https://github.com/eagle-app/eagle-plugin-ffmpeg)。
 
-With this toolkit, developers can effortlessly incorporate advanced encoding, decoding, and processing of various image, video, and audio formats directly into their plugins. It also supports sophisticated functionalities such as streaming media handling and versatile format conversions.
+| 项目 | 值 |
+|---|---|
+| 插件版本 | 9.1.0 |
+| FFmpeg 版本 | 9.1（[gyan.dev](https://www.gyan.dev/ffmpeg/builds/) full build，GPLv3） |
+| 插件 ID | `ffmpeg-win-x64`（与官方一致，可直接替换官方版本） |
+| 显示名称 | FFmpeg (Community Maintained)（8 语言本地化） |
+| 运行平台 | Windows 10/11 x64 |
+| Eagle 版本要求 | 4.0 beta 7 及以上 |
 
-## Features
-- **Encoding & Decoding**: Quickly process a wide range of multimedia formats.
-- **Streaming Media**: Handle live media streams with ease.
-- **Format Conversion**: Convert media files to different formats to ensure compatibility.
-- **High Performance**: Designed for efficiency and performance in browser environments.
+## 工作原理
 
-## Binary Files Source
-The binary files included in this package are sourced directly from the official FFmpeg project, which can be found at [FFmpeg.org](https://ffmpeg.org/).
+本插件为**依赖型插件**，不包含可执行代码，仅向 Eagle 及其他插件提供 FFmpeg 二进制（`ffmpeg.exe`、`ffprobe.exe`）。其他插件在 `manifest.json` 中声明 `"dependencies": ["ffmpeg"]` 后，通过 `eagle.extraModule.ffmpeg.getPaths()` 获取二进制路径。API 契约参见 [Eagle Plugin API — FFmpeg 额外组件](https://developer.eagle.cool/plugin-api/zh-cn/extra-module/ffmpeg)。
 
-## Integration
-To integrate the `Eagle Plugin FFmpeg` into your project, follow the instructions provided in the documentation. This will guide you through the setup process and demonstrate how to utilize the toolkit's features within your own browser plugin.
+```mermaid
+flowchart LR
+    A["第三方插件<br/>dependencies: [ffmpeg]"] --> B["Eagle<br/>extraModule.ffmpeg"]
+    B -->|"getPaths()"| C["本插件目录<br/>ffmpeg.exe / ffprobe.exe"]
+    B -->|"未安装时 install()"| D["插件中心<br/>官方 FFmpeg 插件"]
+```
 
-## Acknowledgments
-This project would not be possible without the incredible work done by the FFmpeg team. We are immensely grateful for their contributions to the open-source community.
+与官方版本的差异：FFmpeg 二进制升级至 9.1；显示名称增加社区维护标识；插件 ID、二进制文件名、logo 保持不变，Eagle 的依赖识别不受影响。
 
----
+## 安装
 
-We hope this toolkit empowers you to create more dynamic and feature-rich browser plugins. Happy coding!
+1. 从 [Releases](https://github.com/hershate/eagle-plugin-ffmpeg/releases) 下载 `eagle-ffmpeg-win-x64-<版本>.zip`。
+2. 解压得到 `eagle-ffmpeg-win-x64` 文件夹。
+3. 将文件夹内容放置到 `%APPDATA%\Eagle\Plugins\ffmpeg-win-x64\`（目录名必须与插件 ID 一致，`manifest.json` 位于该目录根部）。已安装官方 FFmpeg 插件时，直接覆盖该目录。
+4. 重启 Eagle。
+
+安装目录依据：Eagle 应用代码中插件安装路径为 `userData/Plugins/<manifest.id>`。
+
+## 更新与打包
+
+仓库采用源文件化结构：`src/` 存放插件源文件（manifest、locales、logo），FFmpeg 二进制不入库，由脚本按需从 gyan.dev 下载并校验 sha256。
+
+```mermaid
+flowchart TD
+    A["node scripts/update.mjs"] --> B["获取 gyan.dev 最新 release 版本号"]
+    B --> C["下载 ffmpeg-release-full.7z"]
+    C --> D["sha256 校验"]
+    D --> E["解压并确认二进制版本"]
+    E --> F["组装插件目录<br/>src + 二进制 + 许可证"]
+    F --> G["同步 manifest 版本号"]
+    G --> H["打包 dist/*.zip 并输出 sha256"]
+```
+
+环境依赖：Node ≥ 18；[Bandizip](https://www.bandizip.com/)（`bz.exe`）或 [7-Zip](https://www.7-zip.org/)（`7z.exe`）用于解压与打包。
+
+常用命令：
+
+| 命令 | 用途 |
+|---|---|
+| `node scripts/update.mjs` | 更新到最新 FFmpeg release 并打包 |
+| `node scripts/update.mjs --version 9.1` | 指定 FFmpeg 版本 |
+| `node scripts/update.mjs --skip-download` | 复用本地缓存（仍校验 sha256） |
+| `node scripts/smoke-test.mjs` | 对组装目录运行冒烟测试 |
+
+## 验证
+
+冒烟测试使用 ffmpeg `testsrc2`/`sine` 源自动生成测试媒体，覆盖：常见容器与编解码器（H.264/HEVC/AV1/VP9/MPEG-4，mp4/mkv/webm/avi/mov/ts）、音频格式（mp3/flac/ogg/wav）、缩略图提取（JPG/PNG）、ffprobe JSON 输出、转码与滤镜链、硬件编码器编译包含（NVENC/AMF/QSV）。测试报告位于 `note/report/`，编码基准位于 `note/report/perf/`。
+
+## 许可证
+
+- FFmpeg 二进制：GPLv3（gyan.dev full build）。许可证文本随包分发（`LICENSE`），构建说明与源码链接见包内 `README.txt`。
+- FFmpeg 源码：[ffmpeg.org/releases](https://ffmpeg.org/releases/)；gyan.dev 构建脚本：[GyanD/codexffmpeg](https://github.com/GyanD/codexffmpeg)。
+- 插件源文件（manifest、locales、logo）来自 Eagle 官方插件。
+
+## 文档
+
+维护要点、API 契约与版本记录见 [note/](note/) 目录。
