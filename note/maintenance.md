@@ -67,8 +67,25 @@ flowchart TD
 
 - 分发格式：zip（Windows 10+ 原生解压），附 GitHub Release，tag = 插件版本号。
 - zip 根目录：`eagle-ffmpeg-win-x64/`（与官方安装包命名一致）。
-- 安装目录：`%APPDATA%\Eagle\Plugins\ffmpeg-win-x64\`。依据：Eagle 应用代码（`D:\Program Files\Eagle\resources\app.asar`）中插件安装路径模板为 `` `${app.getPath('userData')}/Plugins/${plugin.manifest.id}` ``。目录名必须与插件 ID 一致。
+- 安装目录：`%APPDATA%\Eagle\Plugins\ffmpeg-win-x64\`，目录名必须与插件 ID 一致。
 - 官方插件中心投稿需经 Eagle 导出 `.eagleplugin`（[打包文档](https://developer.eagle.cool/plugin-api/zh-cn/distribution/package)），本仓库不做中心投稿，仅 GitHub 分发。
+
+### 依赖解析机制（本机 Eagle app.asar 内 extra-module.js 核实）
+
+```js
+PLUGINS_PATH = userData/Plugins
+moduleName   = `ffmpeg-${os}-${arch}`        // win x64 → ffmpeg-win-x64
+modulePath   = PLUGINS_PATH/ffmpeg-win-x64
+isInstalled  = fs.existsSync(modulePath)     // 仅检查目录存在
+getPaths     = { ffmpeg: modulePath/ffmpeg.exe, ffprobe: modulePath/ffprobe.exe }
+install()    = 打开插件中心对应插件页
+```
+
+结论：
+
+1. FFmpeg 依赖解析路径**硬编码**，与插件面板的本地开发插件清单（`localStorage['PLUGIN_LOCAL_PLUGINS']`）无关。「导入本地项目」菜单（`pluginModule.localPlugin.load`，目录选择对话框）仅注册路径供开发加载，**不能**使插件成为 FFmpeg 依赖提供者。
+2. `isInstalled()` 只检查目录存在；目录在而 exe 缺失时依赖方获得无效路径。安装必须使用含二进制的完整包。
+3. 依赖声明检查（`dependencies: ["ffmpeg"]`）同样调用上述 `isInstalled()`，未安装时弹出插件中心安装提示。
 
 ## 6. 验证策略
 

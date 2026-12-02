@@ -26,12 +26,22 @@ flowchart LR
 
 ## 安装
 
-1. 从 [Releases](https://github.com/hershate/eagle-plugin-ffmpeg/releases) 下载 `eagle-ffmpeg-win-x64-<版本>.zip`。
-2. 解压得到 `eagle-ffmpeg-win-x64` 文件夹。
-3. 将文件夹内容放置到 `%APPDATA%\Eagle\Plugins\ffmpeg-win-x64\`（目录名必须与插件 ID 一致，`manifest.json` 位于该目录根部）。已安装官方 FFmpeg 插件时，直接覆盖该目录。
-4. 重启 Eagle。
+1. 从 [Releases](https://github.com/hershate/eagle-plugin-ffmpeg/releases) 下载 `eagle-ffmpeg-win-x64-<版本>.zip`（本地构建产物位于 `dist/`）。
+2. 将压缩包内容解压到 `%APPDATA%\Eagle\Plugins\ffmpeg-win-x64\`（目录名必须与插件 ID 一致，`manifest.json` 位于该目录根部）。已安装官方 FFmpeg 插件时，直接覆盖该目录。
+3. 重启 Eagle。
 
-安装目录依据：Eagle 应用代码中插件安装路径为 `userData/Plugins/<manifest.id>`。
+Git Bash 一键安装（Windows 自带 bsdtar 支持 zip）：
+
+```bash
+mkdir -p "$APPDATA/Eagle/Plugins/ffmpeg-win-x64"
+/c/Windows/System32/tar.exe -xf dist/eagle-ffmpeg-win-x64-9.1.0.zip \
+  -C "$APPDATA/Eagle/Plugins/ffmpeg-win-x64" --strip-components=1
+```
+
+注意事项：
+
+- **不要使用插件面板的「导入本地项目」**：该入口仅把文件夹路径注册进本地开发插件清单，不参与 FFmpeg 依赖解析。Eagle 代码中 `extraModule.ffmpeg` 硬编码读取 `userData/Plugins/ffmpeg-win-x64/`，`isInstalled()` 仅检查该目录存在。
+- **不要直接使用仓库 `src/` 目录**：源文件化设计下 `src/` 不含二进制，完整插件来自 zip 或 `scripts/update.mjs` 的组装产物。
 
 ## 更新与打包
 
