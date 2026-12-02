@@ -10,3 +10,5 @@ build/
 # 系统残留
 .DS_Store
 Thumbs.db
+# CodeGraph 索引缓存
+.codegraph/
