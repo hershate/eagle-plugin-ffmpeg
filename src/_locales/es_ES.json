@@ -1,0 +1,7 @@
+{
+    "manifest": {
+        "app": {
+            "name": "FFmpeg (mantenido por la comunidad)"
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "id": "ffmpeg-win-x64",
+    "version": "9.1.0",
+    "platform": "win",
+    "arch": "x64",
+    "name": "{{manifest.app.name}}",
+    "logo": "/logo.png",
+    "fallbackLanguage": "en",
+    "languages": [
+        "en",
+        "zh_TW",
+        "zh_CN",
+        "ja_JP",
+        "es_ES",
+        "ru_RU",
+        "de_DE",
+        "ko_KR"
+    ],
+    "keywords": [
+        "ffmpeg"
+    ],
+    "preview": {}
+}
