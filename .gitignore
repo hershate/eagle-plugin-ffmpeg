@@ -1,0 +1,12 @@
+# 临时测试区（全局规范：项目内 TEMP，用后清理）
+TEMP/
+
+# 构建产物与按需下载的二进制
+dist/
+build/
+*.7z
+*.zip
+
+# 系统残留
+.DS_Store
+Thumbs.db
